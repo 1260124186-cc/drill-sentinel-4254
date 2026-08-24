@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "name": "drill-sentinel",
+  "summary": "面向应急演练协调团队的阶段推进与现场协同服务",
+  "user_roles": [
+    "协调员",
+    "现场负责人",
+    "观察员"
+  ],
+  "entities": [
+    "演练",
+    "参与者",
+    "检查点",
+    "通知",
+    "事件"
+  ],
+  "workflows": [
+    {
+      "id": "prepare-drill",
+      "name": "创建并准备演练",
+      "actor": "协调员",
+      "entry": "POST /api/drills",
+      "steps": [
+        "提交主题与场地",
+        "登记参与者和检查点"
+      ],
+      "success": "返回准备状态的演练快照",
+      "failure": "缺失主题或场地时返回校验错误",
+      "verification": "读取演练接口"
+    },
+    {
+      "id": "advance-drill",
+      "name": "推进现场阶段",
+      "actor": "协调员",
+      "entry": "POST /api/drills/{id}/start",
+      "steps": [
+        "校验负责人到位",
+        "写入阶段事件并切换状态"
+      ],
+      "success": "演练进入执行状态",
+      "failure": "非法阶段变化被拒绝",
+      "verification": "读取演示演练"
+    },
+    {
+      "id": "close-drill",
+      "name": "确认检查点与收尾",
+      "actor": "现场负责人",
+      "entry": "POST /api/drills/{id}/checkpoints",
+      "steps": [
+        "确认关键检查点",
+        "协调员结束演练"
+      ],
+      "success": "显示检查点完成情况",
+      "failure": "关键检查点未完成时不可结束",
+      "verification": "读取检查点接口"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "prepare-drill",
+        "advance-drill",
+        "close-drill"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "prepare-drill",
+        "advance-drill",
+        "close-drill"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "prepare-drill",
+        "advance-drill",
+        "close-drill"
+      ]
+    },
+    {
+      "package": "internal/api",
+      "workflow_ids": [
+        "prepare-drill",
+        "advance-drill",
+        "close-drill"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "kind": "http",
+      "path": "/api/drills",
+      "workflow_ids": [
+        "prepare-drill"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "/api/drills/{id}/start",
+      "workflow_ids": [
+        "advance-drill"
+      ]
+    },
+    {
+      "kind": "http",
+      "path": "/api/drills/{id}/checkpoints",
+      "workflow_ids": [
+        "close-drill"
+      ]
+    }
+  ]
+}
