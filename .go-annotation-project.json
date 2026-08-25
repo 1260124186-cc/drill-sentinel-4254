@@ -111,5 +111,7 @@
         "close-drill"
       ]
     }
-  ]
+  ],
+  "project_type": "Web API 服务",
+  "delivery_intro": "为应急演练协调团队提供阶段推进、检查点确认和现场事件时间线协同能力"
 }
