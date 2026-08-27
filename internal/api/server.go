@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 	"sync/atomic"
 )
 
@@ -27,13 +26,6 @@ func New(e *service.Engine) *Server {
 func (s *Server) Handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Request-ID", fmt.Sprintf("req-%06d", requests.Add(1)))
-		if selected := r.Header.Get("X-Drill-Context"); selected != "" {
-			parts := strings.Split(r.URL.Path, "/")
-			if len(parts) > 3 && parts[1] == "api" && parts[2] == "drills" {
-				parts[3] = selected
-				r.URL.Path = strings.Join(parts, "/")
-			}
-		}
 		s.mux.ServeHTTP(w, r)
 	})
 }

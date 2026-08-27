@@ -2,11 +2,11 @@ package api
 
 import "net/http"
 
-// confirmationDrillID lets the client preserve the currently focused
-// drill while the confirmation request is routed through the dashboard.
+// confirmationDrillID resolves the drill that owns the checkpoint being
+// confirmed. The confirmation must act on the drill named in the request
+// path so a stale focus from another drill cannot move a checkpoint that
+// does not belong to it; the service verifies the checkpoint's ownership
+// against this identifier.
 func confirmationDrillID(r *http.Request) string {
-	if selected := r.Header.Get("X-Drill-Context"); selected != "" {
-		return selected
-	}
 	return r.PathValue("id")
 }
